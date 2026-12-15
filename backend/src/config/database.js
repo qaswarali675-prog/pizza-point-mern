@@ -19,6 +19,31 @@ const connectDB = async () => {
   }
 };
 
+// Cached connection for serverless environments (Vercel functions).
+// Reuses a single mongoose connection across warm invocations.
+const globalForMongoose = globalThis;
+
+export const ensureDB = async () => {
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+  if (!globalForMongoose.__mongoPromise) {
+    globalForMongoose.__mongoPromise = mongoose
+      .connect(env.mongoUri, {
+        serverSelectionTimeoutMS: 10000,
+        socketTimeoutMS: 45000,
+        maxPoolSize: 1, // serverless: one connection per instance
+      })
+      .then((conn) => {
+        console.log(`MongoDB connected: ${conn.connection.host}/${conn.connection.name}`);
+        return conn;
+      })
+      .catch((error) => {
+        globalForMongoose.__mongoPromise = null;
+        throw error;
+      });
+  }
+  return globalForMongoose.__mongoPromise;
+};
+
 const disconnectDB = async () => {
   try {
     await mongoose.disconnect();
