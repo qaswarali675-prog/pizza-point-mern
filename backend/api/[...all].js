@@ -8,6 +8,21 @@ import { ensureDB } from '../src/config/database.js';
 export const maxDuration = 60;
 
 export default async (req, res) => {
-  await ensureDB();
+  const isHealthCheck = typeof req.url === 'string' && req.url.includes('/health');
+
+  try {
+    await ensureDB();
+  } catch (err) {
+    console.error('MongoDB connection failed:', err.message);
+    if (isHealthCheck) {
+      // Let the health route respond with database: "disconnected".
+      return app(req, res);
+    }
+    return res.status(503).json({
+      success: false,
+      message: 'Service temporarily unavailable',
+    });
+  }
+
   return app(req, res);
 };
