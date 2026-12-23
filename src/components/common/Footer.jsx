@@ -178,6 +178,9 @@ const Footer = () => {
               <Link to="/" className="text-gray-500 hover:text-gold text-sm transition-colors">
                 Terms of Service
               </Link>
+              <Link to="/admin/login" className="text-gray-500 hover:text-gold text-sm transition-colors">
+                Admin Login
+              </Link>
             </div>
           </div>
         </div>
