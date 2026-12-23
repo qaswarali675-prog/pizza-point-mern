@@ -1,53 +1,31 @@
-/* Liquid Fill Loader — Pizza Point admin login */
+/* Liquid Glass Loader — Pizza Point admin login (circular) */
 
-.lf-flask {
-  filter: drop-shadow(0 0 14px rgba(255, 179, 0, 0.35));
-  animation: lf-flask-bob 3.2s ease-in-out infinite;
+.lf-circle-wrap {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-@keyframes lf-flask-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+.lf-glass {
+  filter: drop-shadow(0 0 16px rgba(255, 179, 0, 0.30));
 }
 
-/* Liquid rises from bottom to ~2/3 fill, then holds with a soft settle */
-.lf-liquid-rise {
-  animation: lf-liquid-rise 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes lf-liquid-rise {
-  0% {
-    transform: translateY(85px);
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  70% {
-    transform: translateY(-4px);
-  }
-  82% {
-    transform: translateY(2px);
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-/* Wave layers drift horizontally, seamless loop (period = 40px per t-step pair) */
+/* Wave layers drift horizontally, seamless loop */
 .lf-wave {
-  animation: lf-wave-slide 3.6s linear infinite;
+  animation: lf-wave-slide 3.4s linear infinite;
 }
 
 .lf-wave-front {
-  animation-duration: 2.8s;
+  animation-duration: 2.7s;
   animation-direction: reverse;
 }
 
 @keyframes lf-wave-slide {
   from { transform: translateX(0); }
-  to { transform: translateX(-80px); }
+  to { transform: translateX(-96px); }
 }
 
 /* Bubbles rise gently inside the liquid */
@@ -63,7 +41,28 @@
   0% { transform: translateY(0); opacity: 0; }
   15% { opacity: 0.8; }
   85% { opacity: 0.5; }
-  100% { transform: translateY(-46px); opacity: 0; }
+  100% { transform: translateY(-52px); opacity: 0; }
+}
+
+/* Percentage readout centered inside the circle */
+.lf-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading, inherit);
+  font-weight: 700;
+  font-size: 2rem;
+  color: #FFD54F;
+  text-shadow: 0 0 14px rgba(255, 179, 0, 0.55);
+  pointer-events: none;
+}
+
+.lf-pct-sign {
+  font-size: 1.1rem;
+  margin-left: 2px;
+  transform: translateY(-4px);
 }
 
 .lf-label {
@@ -89,16 +88,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lf-flask,
-  .lf-liquid-rise,
   .lf-wave,
   .lf-bubble,
   .lf-dots span {
     animation: none;
-  }
-
-  .lf-liquid-rise {
-    transform: translateY(0);
-    opacity: 1;
   }
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { Eye, EyeOff, Mail, Lock, UtensilsCrossed } from 'lucide-react';
 import { useAdminAuth } from '../context/AdminAuthContext';
@@ -17,6 +17,21 @@ const AdminLogin = () => {
   const location = useLocation();
 
   const from = location.state?.from?.pathname || '/admin/dashboard';
+
+  // Shared refs so the loader and the auth promise can synchronize:
+  // the dashboard only opens when BOTH auth succeeded AND fill hit 100%.
+  const progressRef = useRef(0);
+  const authRef = useRef({ status: 'idle' }); // idle | pending | success | error
+
+  const navigateIfReady = useCallback(() => {
+    if (authRef.current.status === 'success' && progressRef.current >= 100) {
+      navigate(from, { replace: true });
+    }
+  }, [from, navigate]);
+
+  const handleFillComplete = useCallback(() => {
+    navigateIfReady();
+  }, [navigateIfReady]);
 
   const validateForm = () => {
     const newErrors = {};
@@ -37,6 +52,9 @@ const AdminLogin = () => {
     if (!validateForm() || isSubmitting) return;
 
     setIsSubmitting(true);
+    progressRef.current = 0;
+    authRef.current = { status: 'pending' };
+
     try {
       // Guard against a hung request so the login button is always restored.
       const timeout = new Promise((_, reject) =>
@@ -46,8 +64,11 @@ const AdminLogin = () => {
         )
       );
       await Promise.race([login(email, password), timeout]);
-      navigate(from, { replace: true });
+      authRef.current.status = 'success';
+      // If the fill already reached 100%, go now; otherwise handleFillComplete does.
+      navigateIfReady();
     } catch (err) {
+      authRef.current.status = 'error';
       if (err instanceof ApiError) {
         setErrors({ form: err.message || 'Login failed. Please try again.' });
       } else {
@@ -160,7 +181,9 @@ const AdminLogin = () => {
             Protected admin area. Unauthorized access is prohibited.
           </p>
 
-          {isSubmitting && <LiquidFillLoader />}
+          {isSubmitting && (
+            <LiquidFillLoader progressRef={progressRef} onComplete={handleFillComplete} />
+          )}
         </div>
 
         {/* Back to website */}
