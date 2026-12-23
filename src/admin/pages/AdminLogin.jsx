@@ -3,6 +3,8 @@ import { useNavigate, useLocation } from 'react-router';
 import { Eye, EyeOff, Mail, Lock, UtensilsCrossed } from 'lucide-react';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { ApiError } from '../../services/apiClient';
+import LiquidFillLoader from '../components/LiquidFillLoader';
+import '../components/liquid-fill.css';
 
 const AdminLogin = () => {
   const [email, setEmail] = useState('');
@@ -36,7 +38,14 @@ const AdminLogin = () => {
 
     setIsSubmitting(true);
     try {
-      await login(email, password);
+      // Guard against a hung request so the login button is always restored.
+      const timeout = new Promise((_, reject) =>
+        setTimeout(
+          () => reject(new ApiError('Request timed out. Please try again.', 0, null, 'TIMEOUT')),
+          30000
+        )
+      );
+      await Promise.race([login(email, password), timeout]);
       navigate(from, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
@@ -62,7 +71,7 @@ const AdminLogin = () => {
         </div>
 
         {/* Login Card */}
-        <div className="bg-white rounded-2xl shadow-2xl p-8">
+        <div className="relative bg-white rounded-2xl shadow-2xl p-8">
           <h2 className="text-2xl font-heading font-bold text-dark mb-2">Admin Login</h2>
           <p className="text-gray-600 text-sm mb-6">
             Sign in to manage your pizza shop
@@ -150,6 +159,8 @@ const AdminLogin = () => {
           <p className="mt-6 text-center text-sm text-gray-500">
             Protected admin area. Unauthorized access is prohibited.
           </p>
+
+          {isSubmitting && <LiquidFillLoader />}
         </div>
 
         {/* Back to website */}
